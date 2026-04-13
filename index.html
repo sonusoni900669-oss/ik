@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=480, user-scalable=no, viewport-fit=cover">
+    <title>Premium Emerald Event</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root { 
+    --premium-gold: #ffd700; 
+    --emerald-green: #00ff88; 
+
+    /* === REWARDS FONT & BUTTON ADJUSTMENTS === */
+    --reward-font-size: 19px;   
+    --reward-text-scale: 1.1;   
+    --reward-text-left: 48px;    
+
+    --btn-size-scale: 0.85;     
+    --btn-left-adjust: -33px;     
+
+    /* === GI.PNG ADJUSTMENT CONTROLS === */
+    --gi-width: 46%;          
+    --gi-top: 13px;             
+    --gi-left: 51%;            
+
+    /* === ADJUSTMENT CONTROLS === */
+    --rewards-top: 144px;       
+    --rewards-scale: 0.8;      
+    --timer-y-offset: -89px;    
+    
+    --t1-size: 210px;  --t1-top: 84px; --t1-left: 50%;
+    --t2-size: 153px;  --t2-top: 133px; --t2-left: 21%;
+    --t3-size: 160px;  --t3-top: 126px; --t3-left: 79%;
+
+    --p1-scale: 46%;   --p1-y: -13%;
+    --p2-scale: 49%;   --p2-y:-15%;
+    --p3-scale: 47%;   --p3-y: -17%;
+
+    --rank-list-top: -550px; 
+}
+
+/* Base Reset for Stability */
+* { 
+    box-sizing: border-box; 
+    -webkit-tap-highlight-color: transparent; 
+    outline: none; 
+    touch-action: manipulation; 
+    margin: 0; padding: 0;
+}
+
+html, body { 
+    width: 100%; 
+    background: #000 url('bottom.png') no-repeat bottom center; 
+    background-size: 100% auto;
+    overflow-x: hidden; 
+    min-height: 100%; 
+    scroll-behavior: smooth;
+}
+
+body { font-family: 'Inter', sans-serif; color: white; -webkit-font-smoothing: antialiased; position: relative; }
+
+/* Wrapper with layout containment */
+.wrapper { 
+    width: 480px; 
+    margin: 0 auto; 
+    min-height: 100vh; 
+    position: relative; 
+    display: block; 
+    overflow: hidden; 
+    contain: layout; /* Stabilizes the rendering */
+}
+
+/* === MUSIC TOGGLE CSS (WHITE & TRANSPARENT) === */
+.music-btn {
+    position: absolute;
+    right: 15px;
+    top: 20px;
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.1); /* Transparent White */
+    border: 1.5px solid rgba(255, 255, 255, 0.5); /* Semi-transparent White Border */
+    border-radius: 50%;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+
+.music-btn span { 
+    font-size: 20px; 
+    color: white; /* White Icon */
+    filter: brightness(100%);
+}
+
+/* === SCROLL ANIMATION FOR PODIUMS WITH 1s DELAY === */
+.podium-slot {
+    opacity: 0;
+    transform: translate(-50%, -150px); /* Slide down from 150px above */
+    transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 1s linear;
+    transition-delay: 1s; /* 1 second delay as requested */
+}
+
+.podium-slot.animate-in {
+    opacity: 1;
+    transform: translate(-50%, 0); /* Normal Position */
+}
+
+/* === SMOOTH SLIDE-IN FOR GI.PNG === */
+@keyframes smoothSlideIn {
+    0% { transform: translate(-50%, -100%); opacity: 0; }
+    100% { transform: translate(-50%, 0); opacity: 1; }
+}
+
+.top-overlay-img { 
+    position: absolute; 
+    top: var(--gi-top); 
+    left: var(--gi-left); 
+    width: var(--gi-width); 
+    height: auto; 
+    transform: translateX(-50%);
+    z-index: 5; 
+    pointer-events: none; 
+    animation: smoothSlideIn 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    will-change: transform, opacity;
+}
+
+/* === COIN RAIN - Hardware Accelerated === */
+.coin {
+    position: absolute;
+    width: 12px; height: 12px;
+    background: radial-gradient(circle, #fff9ae 0%, #ffd700 60%, #b8860b 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.8), inset 0 0 3px #fff;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform;
+}
+
+@keyframes coinRain {
+    0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(400px) translateX(var(--drift)) rotate(720deg); opacity: 0; }
+}
+
+.cl1 { top: 100px; left: 15%; --drift: -30px; animation: coinRain 5s infinite linear; }
+.cl2 { top: 150px; left: 5%; --drift: -20px; animation: coinRain 7s infinite linear 1.5s; }
+.cl3 { top: 250px; left: 12%; --drift: -40px; animation: coinRain 6s infinite linear 3s; }
+.cr1 { top: 100px; left: 85%; --drift: 30px; animation: coinRain 5s infinite linear 0.5s; }
+.cr2 { top: 180px; left: 92%; --drift: 25px; animation: coinRain 8s infinite linear 2s; }
+.cr3 { top: 220px; left: 88%; --drift: 45px; animation: coinRain 6.5s infinite linear 4s; }
+
+/* REWARDS SECTION */
+.premium-rewards { 
+    position: absolute; bottom: var(--rewards-top); left: 50%; 
+    transform: translateX(-50%) scale(var(--rewards-scale)); 
+    width: 90%; z-index: 10; transform-origin: bottom center;
+}
+.reward-entry { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255, 215, 0, 0.4); }
+
+.reward-text { 
+    color: #f8f403; 
+    font-family: 'Cinzel', serif; 
+    font-size: var(--reward-font-size); 
+    font-weight: 900; 
+    letter-spacing: 1px; 
+    text-transform: uppercase;
+    margin-left: var(--reward-text-left);
+    transform: scale(var(--reward-text-scale));
+    text-shadow: 0 0 15px rgba(255, 215, 0, 0.6), 2px 2px 3px #000; 
+}
+
+.reward-perc { 
+    color: var(--premium-gold); 
+    font-weight: 900; 
+    font-size: 18px; 
+    margin-left: 8px; 
+    text-shadow: 0 0 12px rgba(255, 215, 0, 1); 
+}
+
+/* === BUTTON DESIGN WITH CRYSTAL & GOLDEN SHINE === */
+.claim-btn { 
+    background: linear-gradient(to bottom, #ffe47a 0%, #ffc133 100%); 
+    border: 2px solid #9411f2; 
+    padding: 6px 22px; 
+    border-radius: 30px; 
+    color: #4a1c02 !important; 
+    font-family: 'Inter', sans-serif; 
+    font-weight: 900; 
+    font-size: 13px; 
+    text-transform: capitalize; 
+    cursor: pointer; 
+    box-shadow: 0 4px 0px #b37700, 0 0 15px rgba(255, 228, 122, 0.4); 
+    position: relative;
+    overflow: hidden; 
+    transform: scale(var(--btn-size-scale)) translateX(var(--btn-left-adjust));
+    transition: all 0.2s ease;
+    z-index: 15;
+}
+
+@keyframes crystalFlash {
+    0% { left: -100%; }
+    20% { left: 100%; }
+    100% { left: 100%; }
+}
+
+.claim-btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+    animation: crystalFlash 3s infinite;
+}
+
+.claim-btn::before {
+    content: '◆';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ff3366;
+    font-size: 16px;
+    text-shadow: 0 0 5px #fff, 0 0 10px #9411f2;
+    background: #9411f2;
+    width: 14px;
+    height: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px;
+    border: 1px solid #fff;
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    z-index: 2;
+}
+
+.claim-btn:active {
+    transform: scale(var(--btn-size-scale)) translateY(4px) translateX(var(--btn-left-adjust));
+    box-shadow: none;
+}
+
+/* === RULES BUTTON === */
+@keyframes rulesSlide {
+    0% { transform: translateX(100px); opacity: 0; }
+    100% { transform: translateX(0); opacity: 1; }
+}
+
+.rules-btn {
+    position: absolute; right: 10px; top: 200px; z-index: 50;
+    background: linear-gradient(to bottom, #d4af37, #aa8412);
+    border: 1px solid #fff; border-radius: 5px;
+    padding: 10px 5px; cursor: pointer;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+    animation: rulesSlide 1.2s ease-out 0.5s both;
+}
+.rules-btn span {
+    display: block; color: #000; font-weight: 900; font-size: 12px;
+    text-align: center; line-height: 1.2; font-family: 'Cinzel', serif;
+}
+
+#rules-modal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85); z-index: 20000;
+    display: none; justify-content: center; align-items: center;
+}
+.modal-content {
+    width: 350px; background: #111; border: 2px solid var(--premium-gold);
+    border-radius: 15px; padding: 20px; position: relative;
+    box-shadow: 0 0 30px var(--premium-gold);
+}
+.modal-content h2 { font-family: 'Cinzel', serif; color: var(--premium-gold); text-align: center; margin-top: 0; }
+.modal-text { font-size: 14px; line-height: 1.6; color: #ddd; max-height: 300px; overflow-y: auto; }
+.close-rules {
+    display: block; width: 100%; margin-top: 15px; padding: 10px;
+    background: var(--premium-gold); color: #000; border: none;
+    border-radius: 5px; font-weight: 900; cursor: pointer; font-family: 'Cinzel', serif;
+}
+
+/* Podium & Timer Stability */
+.t1-timer { position: absolute; top: var(--timer-y-offset); left: 50%; transform: translateX(-50%); display: flex; gap: 5px; z-index: 100; pointer-events: none; background: linear-gradient(to bottom, #444, #000); padding: 5px 10px; border-radius: 10px; border: 1.5px solid var(--premium-gold); box-shadow: 0 0 15px rgba(255, 215, 0, 0.6), inset 0 0 5px #ffd700; }
+.t1-timer div { text-align: center; line-height: 1; }
+.t1-timer .num { font-family: 'Cinzel', serif; font-size: 18px; font-weight: 900; color: var(--premium-gold); display: block; text-shadow: 2px 2px 0px #7a5d00; }
+.t1-timer .lbl { font-size: 7px; color: #fff; text-transform: uppercase; }
+
+.podium-area { position: absolute; width: 100%; height: 0; z-index: 10; pointer-events: none; }
+.podium-slot { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; cursor: pointer; pointer-events: auto; }
+.podium-slot.t1 { width: var(--t1-size); top: var(--t1-top); left: var(--t1-left); z-index: 4; }
+.podium-slot.t2 { width: var(--t2-size); top: var(--t2-top); left: var(--t2-left); z-index: 3; }
+.podium-slot.t3 { width: var(--t3-size); top: var(--t3-top); left: var(--t3-left); z-index: 3; }
+
+.img-container { position: relative; width: 100%; aspect-ratio: 1/1; display: flex; justify-content: center; align-items: center; }
+.profile-img { position: absolute; border-radius: 50%; object-fit: cover; z-index: 1; }
+.t1 .profile-img { width: var(--p1-scale); height: var(--p1-scale); transform: translateY(var(--p1-y)); }
+.t2 .profile-img { width: var(--p2-scale); height: var(--p2-scale); transform: translateY(var(--p2-y)); }
+.t3 .profile-img { width: var(--p3-scale); height: var(--p3-scale); transform: translateY(var(--p3-y)); }
+.frame-img { position: absolute; width: 100%; height: 100%; z-index: 2; object-fit: contain; }
+
+#ranking-list { position: relative; margin-top: var(--rank-list-top); padding: 0 15px 140px 15px; z-index: 20; }
+.rank-item { display: flex; align-items: center; margin-bottom: 12px; padding: 10px; clip-path: polygon(3% 0%, 100% 0%, 97% 100%, 0% 100%); cursor: pointer; }
+.rank-item.red { background: linear-gradient(90deg, rgba(150,0,0,0.9), rgba(40,0,0,0.8)); border-left: 4px solid #ff3333; }
+.rank-item.green { background: linear-gradient(90deg, rgba(0,120,50,0.9), rgba(0,30,10,0.8)); border-left: 4px solid var(--emerald-green); }
+.rank-item.purple { background: linear-gradient(90deg, rgba(100,0,150,0.9), rgba(30,0,50,0.8)); border-left: 4px solid #bb33ff; }
+
+.rank-no { font-weight: 900; width: 35px; color: var(--premium-gold); font-size: 18px; font-style: italic; }
+.rank-img { width: 45px; height: 45px; border-radius: 50%; margin: 0 12px; border: 2px solid rgba(255,215,0,0.6); }
+.rank-name { flex: 1; font-weight: 700; font-size: 14px; color: #fff; text-transform: uppercase; }
+.rank-gifts { font-weight: 900; font-size: 12px; color: var(--premium-gold); background: rgba(0,0,0,0.4); padding: 5px 12px; border-radius: 20px; border: 1px solid rgba(255,215,0,0.3); }
+
+#toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--premium-gold); color: #000; padding: 15px 30px; border-radius: 10px; font-weight: 900; z-index: 100001; display: none; font-family: 'Cinzel', serif; }
+
+.banner-section { width: 100%; position: relative; line-height: 0; }
+.bg-banner-video, .bg-banner-bottom { width: 100%; height: auto; display: block; }
+
+.join-btn { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); width: 340px; padding: 16px; background: linear-gradient(45deg, #fff, #ffd700); border-radius: 50px; color: #000; font-weight: 900; text-align: center; text-decoration: none; z-index: 9999; text-transform: uppercase; box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+</style>
+</head>
+<body>
+
+<audio id="chill-music" loop>
+    <source src="chill.mp3" type="audio/mpeg">
+</audio>
+
+<div id="toast">REWARD COLLECTED!</div>
+
+<div id="rules-modal">
+    <div class="modal-content">
+        <h2>EVENT RULES</h2>
+        <div class="modal-text">
+            1. Event runs until May 31, 2026.<br>
+            2. Top 3 gifters win exclusive charm rewards.<br>
+            3. Points are calculated based on gift value.<br>
+            4. Rewards can be claimed after reaching milestones.<br>
+            5. Final rankings are decided at midnight server time.
+        </div>
+        <button class="close-rules" onclick="toggleRules(false)">BACK</button>
+    </div>
+</div>
+
+<div class="wrapper">
+    <div class="banner-section">
+        <img src="blue.png" class="bg-banner-video">
+        
+        <div class="music-btn" onclick="toggleMusic()">
+            <span id="music-icon">🎵</span>
+        </div>
+
+        <div class="coin cl1"></div>
+        <div class="coin cl2"></div>
+        <div class="coin cl3"></div>
+        <div class="coin cr1"></div>
+        <div class="coin cr2"></div>
+        <div class="coin cr3"></div>
+
+        <img src="gi.png" class="top-overlay-img"> 
+        
+        <div class="rules-btn" onclick="toggleRules(true)">
+            <span>R<br>U<br>L<br>E<br>S</span>
+        </div>
+
+        <div class="premium-rewards">
+            <div class="reward-row">
+                <div class="reward-entry">
+                    <div class="reward-text">TOP 1 REWARD <span class="reward-perc">3%</span></div>
+                    <button class="claim-btn" onclick="collectReward(this)">Collect</button>
+                </div>
+                <div class="reward-entry">
+                    <div class="reward-text">TOP 2 REWARD <span class="reward-perc">2%</span></div>
+                    <button class="claim-btn" onclick="collectReward(this)">Collect</button>
+                </div>
+                <div class="reward-entry">
+                    <div class="reward-text">TOP 3 REWARD <span class="reward-perc">1%</span></div>
+                    <button class="claim-btn" onclick="collectReward(this)">Collect</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-image-container">
+        <div class="podium-area">
+            <div class="podium-slot t1" onclick="openProfile('1001')">
+                <div class="t1-timer">
+                    <div><span class="num" id="d1">00</span><span class="lbl">D</span></div>
+                    <div><span class="num" id="h1">00</span><span class="lbl">H</span></div>
+                    <div><span class="num" id="m1">00</span><span class="lbl">M</span></div>
+                    <div><span class="num" id="s1">00</span><span class="lbl">S</span></div>
+                </div>
+                <div class="img-container">
+                    <img src="https://i.pravatar.cc/150?u=1" class="profile-img">
+                    <img src="t1.png" class="frame-img">
+                </div>
+                <div style="margin-top:5px; text-align:center;">
+                    <span style="display:block; font-weight:900; color:#fff; font-size:13px; text-transform:uppercase;">King Maker</span>
+                    <span style="display:inline-block; font-weight:900; font-size:11px; color:var(--premium-gold); background:rgba(0,0,0,0.6); padding:2px 8px; border-radius:10px; border:0.5px solid var(--premium-gold);">🎁 50,000</span>
+                </div>
+            </div>
+
+            <div class="podium-slot t2" onclick="openProfile('1002')">
+                <div class="img-container">
+                    <img src="https://i.pravatar.cc/150?u=2" class="profile-img">
+                    <img src="t2.png" class="frame-img">
+                </div>
+                <div style="margin-top:5px; text-align:center;">
+                    <span style="display:block; font-weight:900; color:#fff; font-size:12px; text-transform:uppercase;">Royal Gifter</span>
+                    <span style="display:inline-block; font-weight:900; font-size:10px; color:var(--premium-gold); background:rgba(0,0,0,0.6); padding:2px 6px; border-radius:10px;">🎁 35,000</span>
+                </div>
+            </div>
+
+            <div class="podium-slot t3" onclick="openProfile('1003')">
+                <div class="img-container">
+                    <img src="https://i.pravatar.cc/150?u=3" class="profile-img">
+                    <img src="t3.png" class="frame-img">
+                </div>
+                <div style="margin-top:5px; text-align:center;">
+                    <span style="display:block; font-weight:900; color:#fff; font-size:12px; text-transform:uppercase;">Pro Master</span>
+                    <span style="display:inline-block; font-weight:900; font-size:10px; color:var(--premium-gold); background:rgba(0,0,0,0.6); padding:2px 6px; border-radius:10px;">🎁 20,000</span>
+                </div>
+            </div>
+        </div>
+
+        <img src="bottom.png" class="bg-banner-bottom" id="bottom-target">
+
+        <div id="ranking-list">
+            <div class="rank-item red" onclick="openProfile('1004')"><span class="rank-no">4</span><img src="https://i.pravatar.cc/150?u=4" class="rank-img"><span class="rank-name">Elite Warrior</span><span class="rank-gifts">🎁 15,400</span></div>
+            <div class="rank-item green" onclick="openProfile('1005')"><span class="rank-no">5</span><img src="https://i.pravatar.cc/150?u=5" class="rank-img"><span class="rank-name">Star Legend</span><span class="rank-gifts">🎁 12,800</span></div>
+            <div class="rank-item purple" onclick="openProfile('1006')"><span class="rank-no">6</span><img src="https://i.pravatar.cc/150?u=6" class="rank-img"><span class="rank-name">Mystic User</span><span class="rank-gifts">🎁 9,500</span></div>
+            <div class="rank-item red" onclick="openProfile('1007')"><span class="rank-no">7</span><img src="https://i.pravatar.cc/150?u=7" class="rank-img"><span class="rank-name">Diamond King</span><span class="rank-gifts">🎁 7,200</span></div>
+            <div class="rank-item green" onclick="openProfile('1008')"><span class="rank-no">8</span><img src="https://i.pravatar.cc/150?u=8" class="rank-img"><span class="rank-name">Vocal Master</span><span class="rank-gifts">🎁 5,100</span></div>
+            <div class="rank-item purple" onclick="openProfile('1009')"><span class="rank-no">9</span><img src="https://i.pravatar.cc/150?u=9" class="rank-img"><span class="rank-name">Silent Hero</span><span class="rank-gifts">🎁 3,400</span></div>
+            <div class="rank-item red" onclick="openProfile('1010')"><span class="rank-no">10</span><img src="https://i.pravatar.cc/150?u=10" class="rank-img"><span class="rank-name">New Legend</span><span class="rank-gifts">🎁 1,200</span></div>
+        </div>
+    </div>
+</div>
+
+<a href="diamond_shop.html" class="join-btn">🚀 JOIN & PURCHASE DIAMONDS</a>
+
+<script>
+    // Music Toggle Logic
+    const music = document.getElementById('chill-music');
+    const musicIcon = document.getElementById('music-icon');
+    let isPlaying = false;
+
+    function toggleMusic() {
+        if (isPlaying) {
+            music.pause();
+            musicIcon.innerText = "🔇";
+        } else {
+            music.play().catch(e => console.log("Interaction needed"));
+            musicIcon.innerText = "🎵";
+        }
+        isPlaying = !isPlaying;
+    }
+
+    // Scroll Animation Logic with 1s delay
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                // Delay triggering the animation by 1 second
+                setTimeout(() => {
+                    document.querySelectorAll('.podium-slot').forEach(el => {
+                        el.classList.add('animate-in');
+                    });
+                }, 100); // Observer is triggered, then 1s delay starts via CSS
+            }
+        });
+    }, { threshold: 0.1 });
+
+    observer.observe(document.getElementById('bottom-target'));
+
+    // Stable Toggle Logic
+    function toggleRules(show) {
+        const modal = document.getElementById('rules-modal');
+        if(show) {
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden'; 
+        } else {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    function collectReward(btn) {
+        const toast = document.getElementById('toast');
+        toast.style.display = 'block';
+        btn.innerText = "Claimed";
+        btn.style.filter = "grayscale(1)";
+        btn.style.pointerEvents = "none";
+        btn.style.boxShadow = "none";
+        btn.style.background = "#ccc"; 
+        setTimeout(() => { toast.style.display = 'none'; }, 2500);
+    }
+
+    function openProfile(userId) {
+        if(userId) window.location.href = "user_profile.html?uid=" + userId;
+    }
+
+    function startTimer() {
+        const eventEnd = new Date("2026-05-31T23:59:59").getTime(); 
+        const timerTask = setInterval(() => {
+            const now = new Date().getTime();
+            const diff = eventEnd - now;
+            
+            if (diff <= 0) {
+                clearInterval(timerTask);
+                return;
+            }
+
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('d1').innerText = d.toString().padStart(2,'0');
+            document.getElementById('h1').innerText = h.toString().padStart(2,'0');
+            document.getElementById('m1').innerText = m.toString().padStart(2,'0');
+            document.getElementById('s1').innerText = s.toString().padStart(2,'0');
+        }, 1000);
+    }
+
+    window.addEventListener('DOMContentLoaded', startTimer);
+</script>
+</body>
+</html>
